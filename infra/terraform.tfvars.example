@@ -1,0 +1,3 @@
+zone_name = "example.com" # your Route 53 domain
+# subdomain = "health"
+# username  = "me"

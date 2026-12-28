@@ -1,0 +1,19 @@
+.env
+.venv/
+data/
+backups/
+*.db
+*.db-wal
+*.db-shm
+*.log
+__pycache__/
+build/
+*.xcodeproj/
+.DS_Store
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
