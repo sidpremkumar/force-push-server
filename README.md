@@ -28,6 +28,14 @@ A Mac behind a home router can't accept connections, so it dials out, and reques
 
 ## Set it up
 
+About half an hour, most of it waiting. Everything here happens on the Mac.
+
+**0. Get the code.** Press **Use this template** above to start your own copy (keep it private if you change anything in it), or:
+
+```bash
+git clone https://github.com/sidpremkumar/force-push-server.git && cd force-push-server
+```
+
 **1. Create the AWS side.** Put your domain in `infra/terraform.tfvars`, then:
 
 ```bash
