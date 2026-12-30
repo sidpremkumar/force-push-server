@@ -8,6 +8,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 
+import fastmcp
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 from fastmcp.server.dependencies import get_access_token
@@ -117,6 +118,9 @@ class OnlyMe(Middleware):
         return await call_next(context)
 
 
+# A "tell me when something changes" stream stays open for good, and the relay can only carry replies that end.
+# The tools here never change, so there is nothing to tell.
+fastmcp.settings.enable_subscriptions_listen = False
 mcp = FastMCP("Personal Health", auth=auth, middleware=[OnlyMe()])
 
 

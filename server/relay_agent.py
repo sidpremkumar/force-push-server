@@ -16,6 +16,7 @@ import websockets
 RELAY_URL = os.environ["RELAY_URL"]
 RELAY_SECRET = os.environ["RELAY_SECRET"]
 LOCAL = f"http://127.0.0.1:{os.environ.get('PORT', '8799')}"
+ANSWER_WITHIN = 25       # the relay stops waiting after 27
 CHUNK = 20_000           # API Gateway closes the socket on frames over 32 KB
 RECONNECT_AFTER = 100 * 60   # API Gateway ends connections after two hours
 DROP_REQUEST = {"host", "content-length", "connection", "accept-encoding", "x-amzn-trace-id"}
@@ -27,7 +28,10 @@ async def answer(ws, client: httpx.AsyncClient, meta: dict, body: bytes, rid: st
         headers = {k: v for k, v in meta["headers"].items() if k.lower() not in DROP_REQUEST}
         headers["host"] = meta["headers"].get("host", "")
         url = LOCAL + meta["path"] + ("?" + meta["query"] if meta["query"] else "")
-        r = await client.request(meta["method"], url, headers=headers, content=body)
+        # httpx's own timeout only counts silence. A reply that keeps trickling would hold its connection for good,
+        # and once all of them are held nothing gets through.
+        async with asyncio.timeout(ANSWER_WITHIN):
+            r = await client.request(meta["method"], url, headers=headers, content=body)
         out: dict[str, str] = {}
         for k, v in r.headers.multi_items():
             k = k.lower()
@@ -83,7 +87,7 @@ async def session(client: httpx.AsyncClient, connected: asyncio.Event) -> None:
 
 async def main() -> None:
     # No redirects and no automatic decompression surprises: replay requests as they came.
-    async with httpx.AsyncClient(timeout=25, follow_redirects=False) as client:
+    async with httpx.AsyncClient(timeout=ANSWER_WITHIN, follow_redirects=False) as client:
         current: asyncio.Task | None = None
         while True:
             connected = asyncio.Event()
